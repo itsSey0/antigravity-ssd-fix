@@ -1092,7 +1092,8 @@ def patch_binary_file(path: str, dry_run: bool = False, out_path: str = None):
         dst = os.path.abspath(out_path) if out_path else os.path.abspath(path)
         if not out_path:
             bak = dst + ".orig.bak"
-            if not os.path.exists(bak):
+            is_fresh_stock = all(r1 != "ALREADY_PATCHED" and r2 != "ALREADY_PATCHED" for _, _, r1, r2 in results)
+            if is_fresh_stock or not os.path.exists(bak):
                 shutil.copy2(dst, bak)
                 print(f"  Backup saved: {bak}")
         tmp = dst + ".tmp"
@@ -1211,9 +1212,8 @@ def prune_app_storage(path: str, threshold_bytes: int = 65536, apply: bool = Fal
     after_sz = before_sz
     if apply and removed:
         bak = path + ".orig.bak"
-        if not os.path.exists(bak):
-            shutil.copy2(path, bak)
-            print(f"  Backup saved: {bak}")
+        shutil.copy2(path, bak)
+        print(f"  Backup saved: {bak}")
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(obj, f, indent=2)

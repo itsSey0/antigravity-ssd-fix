@@ -106,7 +106,9 @@ python3 tests/test_unicorn.py /path/to/language_server /path/to/agy
 ## Caveats & Notes
 
 - **Experimental binary patch:** while Go GC stackmaps, spill offsets, and edge cases are strictly checked and verified in Unicorn, test on a throwaway conversation first and keep the `.orig.bak` backup (use `restore` to revert anytime).
-- **Auto-updates:** Antigravity updates overwrite `language_server` / `agy`. Re-run `diagnose` after an update to see whether Google fixed it upstream or re-apply with `patch`.
+- **macOS signing & TCC:** ad-hoc re-signing (`codesign --force --sign -`) works for standalone CLI binaries (`agy`), but modifying `language_server` inside `Antigravity.app` breaks Google's bundle signature and may trigger macOS TCC permission prompts or Gatekeeper warnings.
+- **`clean-storage` scope:** does not touch binaries, but strips inline `croppedMedia` image thumbnails (>64 KB) from comment entries (comment text is kept and a fresh `.orig.bak` backup is written before modifying).
+- **Auto-updates:** Antigravity updates overwrite `language_server` / `agy`. Re-run `diagnose` after an update; re-running `patch` on a fresh updated binary refreshes `.orig.bak` to the new stock build.
 - **Other write paths:** SQLite conversation DBs (`page_size=32768`, WAL) are a separate upstream behavior not modified by this tool.
 
 ## License
