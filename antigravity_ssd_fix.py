@@ -1320,6 +1320,16 @@ def cmd_restore(args):
         if not os.path.isfile(bak):
             print(f"  [SKIP] No backup found: {bak}")
             continue
+        if not args.force:
+            try:
+                res = patch_binary_file(b, dry_run=True)
+                is_patched = any(r1 == "ALREADY_PATCHED" or r2 == "ALREADY_PATCHED" for _, _, r1, r2 in res)
+                if not is_patched:
+                    print(f"  [SKIP] {b} is not patched (already stock/updated). Pass --force to overwrite with {bak}.")
+                    continue
+            except Exception as e:
+                print(f"  [SKIP] Could not verify {b} ({e}). Pass --force to overwrite with {bak}.")
+                continue
         try:
             shutil.copy2(bak, b)
             print(f"  Restored: {b} <- {bak}")
@@ -1351,6 +1361,7 @@ def main():
 
     p_rest = sub.add_parser("restore", help="Restore original .orig.bak binary backup(s)")
     p_rest.add_argument("--target", help="Optional explicit path to binary")
+    p_rest.add_argument("--force", action="store_true", help="Restore even if target is not currently patched")
     p_rest.set_defaults(func=cmd_restore)
 
     args = ap.parse_args()
